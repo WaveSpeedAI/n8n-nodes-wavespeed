@@ -483,12 +483,8 @@ export class WaveSpeed implements INodeType {
 						outputs.push(output);
 					} else if (output !== null && typeof output === 'object') {
 						const url = (output as IDataObject).url;
-						if (typeof url === 'string') {
-							urls.push(url);
-							outputs.push(url);
-						} else {
-							outputs.push(output);
-						}
+						if (typeof url === 'string') urls.push(url);
+						outputs.push(output);
 					}
 				}
 				if (outputs.length === 0) {
@@ -505,6 +501,9 @@ export class WaveSpeed implements INodeType {
 					id: prediction.id,
 					model: prediction.model ?? model,
 				};
+				if (prediction.details !== undefined && prediction.details !== null) {
+					json.details = prediction.details;
+				}
 				if (prediction.timings !== undefined) {
 					json.timings = prediction.timings;
 				} else if (prediction.executionTime !== undefined) {

@@ -217,10 +217,30 @@ describe('WaveSpeed.execute - outputs', () => {
 			'https://cdn.wavespeed.ai/b.png',
 		]);
 		expect(result[0][0].json.outputs).toEqual([
-			'https://cdn.wavespeed.ai/a.mp4',
+			{ url: 'https://cdn.wavespeed.ai/a.mp4', duration: 5 },
 			{ audio: 'no url here' },
 			'https://cdn.wavespeed.ai/b.png',
 		]);
+		expect(result[0][0].json).not.toHaveProperty('details');
+	});
+
+	it('passes details through when the API returns it', async () => {
+		const details = { tracks: [{ index: 0, kind: 'vocals' }] };
+		const { context } = makeExecuteContext({
+			apiResponses: [
+				envelope({ id: 'task-1', status: 'created' }),
+				envelope({
+					id: 'task-1',
+					status: 'completed',
+					outputs: ['https://cdn.wavespeed.ai/a.mp3'],
+					details,
+				}),
+			],
+		});
+
+		const result = await WaveSpeed.prototype.execute.call(context);
+
+		expect(result[0][0].json.details).toEqual(details);
 	});
 
 	it('raises when a completed prediction carries no output at all', async () => {

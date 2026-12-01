@@ -44,6 +44,7 @@ export interface WaveSpeedPrediction {
 	model?: string;
 	status: string;
 	outputs?: Array<string | IDataObject>;
+	details?: IDataObject | null;
 	error?: string;
 	timings?: IDataObject;
 	executionTime?: number;
